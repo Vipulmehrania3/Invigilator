@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Invigilator — NEET Mock Simulator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Teko:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --border: #1e2530;
+    --accent: #e8b84b;
+    --accent2: #ff4a4a;
+    --green: #2ecc71;
+    --text: #d4dbe8;
+    --muted: #5a6478;
+    --warn-bg: rgba(255,74,74,0.1);
+    --warn-border: rgba(255,74,74,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SETUP SCREEN */
+  #setup-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,184,75,0.08) 0%, transparent 60%), var(--bg);
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .logo-area .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #e8b84b, #c9932e);
+    color: #0a0c0f;
+    font-family: 'Teko', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .logo-area h1 {
+    font-family: 'Teko', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: #fff;
+  }
+
+  .logo-area h1 span { color: var(--accent); }
+
+  .logo-area p {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .setup-card h2 {
+    font-family: 'Teko', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-row {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-row label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .form-row input, .form-row select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-row input:focus, .form-row select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-row select option { background: #111; }
+
+  .time-presets {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  .preset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .preset-btn:hover, .preset-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,184,75,0.07);
+  }
+
+  .sensitivity-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .sensitivity-row input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    border: none;
+    padding: 0;
+  }
+
+  .sensitivity-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+
+  .sensitivity-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--accent);
+    min-width: 2.5rem;
+    text-align: right;
+  }
+
+  .start-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #e8b84b, #c9932e);
+    border: none;
+    border-radius: 5px;
+    color: #0a0c0f;
+    font-family: 'Teko', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    padding: 0.9rem;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: opacity 0.2s, transform 0.1s;
+    text-transform: uppercase;
+  }
+
+  .start-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .start-btn:active { transform: translateY(0); }
+
+  .setup-notes {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: rgba(232,184,75,0.05);
+    border: 1px solid rgba(232,184,75,0.15);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .setup-notes strong { color: var(--accent); }
+
+  /* EXAM SCREEN */
+  #exam-screen {
+    display: none;
+    height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* HEADER BAR */
+  .exam-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 10;
+  }
+
+  .exam-brand {
+    font-family: 'Teko', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .exam-brand span { color: var(--muted); font-size: 0.85rem; margin-left: 0.5rem; }
+
+  .exam-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* TIMER */
+  .timer-display {
+    text-align: center;
+    position: relative;
+  }
+
+  .timer-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.1rem;
+  }
+
+  .timer-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 2rem;
+    font-weight: 400;
+    color: #fff;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+
+  .timer-value.warning { color: #ff9f43; }
+  .timer-value.critical { color: var(--accent2); animation: blink-timer 0.8s ease-in-out infinite; }
+
+  @keyframes blink-timer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* MAIN LAYOUT */
+  .exam-body {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    height: calc(100vh - 65px);
+    gap: 0;
+  }
+
+  /* LEFT — camera feed */
+  .camera-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .camera-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 580px;
+    aspect-ratio: 4/3;
+  }
+
+  #webcam, #overlay-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  #webcam { transform: scaleX(-1); }
+
+  #overlay-canvas {
+    pointer-events: none;
+    transform: scaleX(-1);
+  }
+
+  .camera-frame {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    pointer-events: none;
+    transition: border-color 0.3s;
+    z-index: 5;
+  }
+
+  .camera-frame.ok { border-color: rgba(46,204,113,0.5); }
+  .camera-frame.warn { border-color: rgba(255,74,74,0.7); }
+
+  .corner {
+    position: absolute;
+    width: 18px; height: 18px;
+    border-color: var(--accent);
+    border-style: solid;
+    transition: border-color 0.3s;
+    z-index: 6;
+  }
+
+  .corner.ok { border-color: var(--green); }
+  .corner.warn { border-color: var(--accent2); }
+
+  .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .cam-badges {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cam-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .cam-badge.live { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+  .cam-badge.face { background: rgba(232,184,75,0.1); color: var(--accent); border: 1px solid rgba(232,184,75,0.25); }
+  .cam-badge.gaze { background: rgba(100,149,237,0.1); color: #6495ed; border: 1px solid rgba(100,149,237,0.25); }
+  .cam-badge.violations { background: rgba(255,74,74,0.1); color: var(--accent2); border: 1px solid rgba(255,74,74,0.25); }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-section {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-section h3 {
+    font-family: 'Teko', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .stat-box .label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+
+  .stat-box .value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.25rem;
+    color: #fff;
+  }
+
+  .stat-box .value.bad { color: var(--accent2); }
+  .stat-box .value.ok { color: var(--green); }
+  .stat-box .value.warn { color: var(--accent); }
+
+  /* DETECTION LOG */
+  .log-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 1rem 1.2rem 0;
+  }
+
+  .log-section h3 {
+    font-family: 'Teko', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .log-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-bottom: 1rem;
+  }
+
+  .log-list::-webkit-scrollbar { width: 3px; }
+  .log-list::-webkit-scrollbar-track { background: transparent; }
+  .log-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .log-entry {
+    background: var(--bg);
+    border-left: 3px solid var(--border);
+    border-radius: 0 3px 3px 0;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    animation: slide-in 0.3s ease;
+  }
+
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .log-entry.violation { border-left-color: var(--accent2); }
+  .log-entry.info { border-left-color: var(--accent); }
+  .log-entry.ok { border-left-color: var(--green); }
+
+  .log-entry .log-time {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-bottom: 0.15rem;
+  }
+
+  .log-entry .log-msg { color: var(--text); }
+
+  /* WARNING TOAST */
+  #warning-toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    z-index: 100;
+    background: linear-gradient(135deg, rgba(20,8,8,0.97), rgba(30,12,12,0.97));
+    border: 1px solid rgba(255,74,74,0.5);
+    border-radius: 8px;
+    padding: 1rem 2rem;
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 8px 32px rgba(255,74,74,0.2);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #warning-toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  #warning-toast .warn-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+  }
+
+  #warning-toast .warn-msg {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+  }
+
+  #warning-toast .warn-sub {
+    font-size: 0.78rem;
+    color: rgba(255,74,74,0.7);
+    margin-top: 0.3rem;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* TIME ANNOUNCEMENT */
+  #time-announce {
+    position: fixed;
+    top: 5rem;
+    right: 2rem;
+    background: rgba(16, 20, 26, 0.95);
+    border: 1px solid rgba(232,184,75,0.3);
+    border-radius: 6px;
+    padding: 0.75rem 1.25rem;
+    z-index: 100;
+    transform: translateX(200%);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 260px;
+  }
+
+  #time-announce.show { transform: translateX(0); }
+
+  #time-announce .ta-msg {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1.4;
+  }
+
+  /* EXAM OVER OVERLAY */
+  #exam-over {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,12,15,0.95);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  #exam-over h1 {
+    font-family: 'Teko', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  #exam-over p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    max-width: 480px;
+  }
+
+  .sum-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+  }
+
+  .sum-box .sv {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 2rem;
+    color: #fff;
+    display: block;
+  }
+
+  .sum-box .sl {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+
+  .end-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Teko', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.1em;
+    padding: 0.7rem 2.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .end-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PERMISSION ERR */
+  .perm-err {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 6px;
+    padding: 1rem;
+    color: var(--accent2);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 1rem;
+    display: none;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .exam-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .right-panel { height: 200px; border-left: none; border-top: 1px solid var(--border); }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    .log-section { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SETUP SCREEN ═══════════════ -->
+<div id="setup-screen">
+  <div class="logo-area">
+    <div class="badge">AI POWERED</div>
+    <h1>NEET <span>INVIGILATOR</span></h1>
+    <p>Simulated Exam Environment · Real-time Monitoring</p>
+  </div>
+
+  <div class="setup-card">
+    <h2>⚙ Exam Configuration</h2>
+
+    <div class="form-row">
+      <label>Exam Duration</label>
+      <input type="number" id="duration-input" value="180" min="5" max="180" placeholder="Minutes">
+      <div class="time-presets">
+        <button class="preset-btn" onclick="setDuration(30)">30 min</button>
+        <button class="preset-btn" onclick="setDuration(60)">1 hr</button>
+        <button class="preset-btn" onclick="setDuration(90)">90 min</button>
+        <button class="preset-btn active" onclick="setDuration(180)">3 hr (NEET)</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Candidate Name</label>
+      <input type="text" id="name-input" placeholder="Enter your name...">
+    </div>
+
+    <div class="form-row">
+      <label>Warning Sensitivity</label>
+      <div class="sensitivity-row">
+        <input type="range" id="sensitivity" min="1" max="5" value="3"
+               oninput="document.getElementById('sens-val').textContent = this.value">
+        <span class="sensitivity-val" id="sens-val">3</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Invigilator Voice</label>
+      <select id="voice-select">
+        <option value="strict">Strict (Firm warnings)</option>
+        <option value="moderate" selected>Moderate (Balanced)</option>
+        <option value="lenient">Lenient (Gentle reminders)</option>
+      </select>
+    </div>
+
+    <button class="start-btn" onclick="startExam()">▶ BEGIN EXAM</button>
+    <div class="perm-err" id="perm-err">
+      ❌ Camera permission denied. Please allow camera access and reload.
+    </div>
+
+    <div class="setup-notes">
+      <strong>Instructions:</strong> Sit squarely in front of camera · Ensure good lighting · Keep face in frame at all times · Do not look away from screen · No phones or books
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ EXAM SCREEN ═══════════════ -->
+<div id="exam-screen">
+
+  <!-- Header -->
+  <div class="exam-header">
+    <div class="exam-brand">AI INVIGILATOR <span>NEET MOCK</span></div>
+
+    <div class="timer-display">
+      <div class="timer-label">Time Remaining</div>
+      <div class="timer-value" id="timer-display">00:00:00</div>
+    </div>
+
+    <div class="exam-status">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">MONITORING</span>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="exam-body">
+
+    <!-- Camera -->
+    <div class="camera-section">
+      <div class="camera-wrap">
+        <video id="webcam" autoplay muted playsinline></video>
+        <canvas id="overlay-canvas"></canvas>
+        <div class="camera-frame" id="cam-frame">
+          <div class="corner tl" id="c-tl"></div>
+          <div class="corner tr" id="c-tr"></div>
+          <div class="corner bl" id="c-bl"></div>
+          <div class="corner br" id="c-br"></div>
+        </div>
+      </div>
+      <div class="cam-badges">
+        <span class="cam-badge live">● LIVE</span>
+        <span class="cam-badge face" id="badge-face">FACE: DETECTING</span>
+        <span class="cam-badge gaze" id="badge-gaze">GAZE: —</span>
+        <span class="cam-badge violations" id="badge-viol">VIOLATIONS: 0</span>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+
+      <div class="panel-section">
+        <h3>Monitoring Stats</h3>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="label">Look Away</div>
+            <div class="value bad" id="stat-lookaway">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">No Face</div>
+            <div class="value bad" id="stat-noface">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Multi Face</div>
+            <div class="value warn" id="stat-multi">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Warnings</div>
+            <div class="value bad" id="stat-warn">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Focus</div>
+            <div class="value ok" id="stat-focus">100%</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Elapsed</div>
+            <div class="value" id="stat-elapsed">00:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-section">
+        <h3>Event Log</h3>
+        <div class="log-list" id="log-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Warning Toast -->
+<div id="warning-toast">
+  <div class="warn-icon" id="warn-icon">⚠️</div>
+  <div class="warn-msg" id="warn-msg">—</div>
+  <div class="warn-sub" id="warn-sub">INVIGILATOR WARNING</div>
+</div>
+
+<!-- Time Announcement -->
+<div id="time-announce">
+  <div class="ta-msg" id="ta-msg">—</div>
+</div>
+
+<!-- Exam Over -->
+<div id="exam-over">
+  <h1>⏱ EXAM OVER</h1>
+  <p id="eo-name">Time's up! Put down your pen.</p>
+  <div class="summary-grid">
+    <div class="sum-box"><span class="sv" id="eo-warnings">0</span><span class="sl">Warnings</span></div>
+    <div class="sum-box"><span class="sv" id="eo-violations">0</span><span class="sl">Violations</span></div>
+    <div class="sum-box"><span class="sv" id="eo-focus">—</span><span class="sl">Focus %</span></div>
+  </div>
+  <button class="end-btn" onclick="location.reload()">↩ New Exam</button>
+</div>
+
+<!-- MediaPipe / face detection via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.js" crossorigin="anonymous"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// AI INVIGILATOR — CORE ENGINE
+// ═══════════════════════════════════════════════════════
+
+// ── CONFIG ──────────────────────────────────────────────
+let EXAM_DURATION_SEC = 180 * 60;
+let SENSITIVITY = 3;
+let VOICE_MODE = 'moderate';
+let CANDIDATE_NAME = '';
+
+// ── STATE ───────────────────────────────────────────────
+let examRunning = false;
+let remainingSec = 0;
+let elapsedSec = 0;
+let timerInterval = null;
+
+// Detection state
+let faceDetected = false;
+let gazeDirection = 'CENTER';
+let faceCount = 0;
+
+// Violation counters & cooldowns
+let lookAwaySec = 0;
+let noFaceSec = 0;
+let lookAwayCount = 0;
+let noFaceCount = 0;
+let multiCount = 0;
+let totalWarnings = 0;
+
+// Cooldown timers (seconds since last warning of type)
+let lastWarnTime = {};
+const WARN_COOLDOWN = { lookaway: 8, noface: 6, multi: 15, movement: 20 };
+
+// Focus score
+let focusFrames = 0;
+let totalFrames = 0;
+
+// Time announcements tracking
+let announcedMilestones = new Set();
+
+// ── HINGLISH WARNINGS ───────────────────────────────────
+const WARNINGS = {
+  strict: {
+    lookaway: [
+      "Screen ki taraf dekho! Abhi!",
+      "Eyes on screen rakho, samjhe?",
+      "Kahan dekh rahe ho? Screen pe nazar rakho.",
+      "Warning — screen se nazar mat hatao!",
+      "Seedha screen dekho. Dobara mat karna."
+    ],
+    noface: [
+      "Camera mein apna face dikhao!",
+      "Aap frame se bahar chale gaye hain — wapas aao!",
+      "Face camera ke saamne rakhiye, immediately!",
+      "Aap kahan gaye? Frame mein raho!",
+      "Camera mein face dikh nahi raha — wapas baitho."
+    ],
+    multi: [
+      "Room mein aur koi nahi hona chahiye! Akele baitho!",
+      "Ek aur face detect ho raha hai — room khali karo!",
+      "Doosra person frame mein aaya hai. Yeh allowed nahi hai!",
+      "Multiple faces detected — exam rules ka ullanghan!"
+    ],
+    movement: [
+      "Baar baar hil mat rahe ho! Steady baitho!",
+      "Excessive movement detected — shant baitho!",
+      "Stop fidgeting — focus karo exam pe!"
+    ]
+  },
+  moderate: {
+    lookaway: [
+      "Please screen pe nazar rakho.",
+      "Kripya apni aankhein screen pe rakhiye.",
+      "Look at your screen, please.",
+      "Screen se door mat dekho.",
+      "Ek baar phir remind kar raha hoon — screen pe dekho.",
+      "Face the screen please — yeh important hai."
+    ],
+    noface: [
+      "Aap frame se bahar chale gaye hain — wapas aiye.",
+      "Please camera ke saamne baitho.",
+      "Face camera mein rakhiye please.",
+      "Camera mein face nazar nahi aa raha — adjust karo.",
+      "Wapas apni seat pe baitho."
+    ],
+    multi: [
+      "Doosra person detect ho raha hai — please room khali karo.",
+      "Ek se zyada faces dikh rahe hain — yeh allowed nahi.",
+      "Room mein koi aur nahi hona chahiye exam ke time."
+    ],
+    movement: [
+      "Please steady baitho — bahut movement ho rahi hai.",
+      "Thoda stable raho — baar baar hilna allowed nahi.",
+      "Exam ke dauraan itna movement avoid karo."
+    ]
+  },
+  lenient: {
+    lookaway: [
+      "Bhai, please screen pe nazar rakho.",
+      "Ek second ke liye screen pe dekh lo.",
+      "Focus raho — screen pe dekho please.",
+      "Screen se zyada der tak nazar mat hatao.",
+      "Haan, please apni screen dekho."
+    ],
+    noface: [
+      "Lag raha hai aap frame se bahar gaye — wapas aiye.",
+      "Please camera ke saamne baith jao.",
+      "Thodi si adjustment karo — face dikhe."
+    ],
+    multi: [
+      "Lagta hai koi aur aa gaya — please akele baitho exam mein.",
+      "Room mein koi aur nahi hona chahiye."
+    ],
+    movement: [
+      "Thoda steady raho bhai.",
+      "Zyada hilna avoid karo."
+    ]
+  }
+};
+
+const TIME_ANNOUNCES = [
+  { threshold: 0.75, msg: "Ek ghante 30 minute baaki hain. Focus rakho!" },
+  { threshold: 0.5, msg: "Half time ho gaya — 50% exam baki hai. Keep going!" },
+  { threshold: 0.33, msg: "Ek tihaayi exam baki hai. Time ka dhyan rakho." },
+  { threshold: 0.25, msg: "Sirf 25% time baki hai. Revise karo agar ho sake." },
+  { threshold: 0.167, msg: "Ek ghanta baaki! Speed up karo." },
+  { threshold: 0.1, msg: "30 minute remaining — Last stretch!" },
+  { threshold: 0.055, msg: "⚠ Sirf 10 minute baki hain! Jaldi karo!" },
+  { threshold: 0.017, msg: "🚨 3 minute remaining — pencils down karne ke liye tayaar raho!" }
+];
+
+// ── SETUP ───────────────────────────────────────────────
+function setDuration(mins) {
+  document.getElementById('duration-input').value = mins;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+async function startExam() {
+  EXAM_DURATION_SEC = parseInt(document.getElementById('duration-input').value) * 60;
+  SENSITIVITY = parseInt(document.getElementById('sensitivity').value);
+  VOICE_MODE = document.getElementById('voice-select').value;
+  CANDIDATE_NAME = document.getElementById('name-input').value || 'Candidate';
+  remainingSec = EXAM_DURATION_SEC;
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+    const video = document.getElementById('webcam');
+    video.srcObject = stream;
+    await new Promise(r => video.onloadedmetadata = r);
+    video.play();
+
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('exam-screen').style.display = 'flex';
+    document.getElementById('exam-screen').style.flexDirection = 'column';
+
+    // Canvas size
+    const canvas = document.getElementById('overlay-canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    examRunning = true;
+    startTimer();
+    startMediaPipe(video);
+    addLog('Exam started. Monitoring active.', 'ok');
+    addLog(`Duration: ${Math.floor(EXAM_DURATION_SEC/60)} minutes | Candidate: ${CANDIDATE_NAME}`, 'info');
+
+  } catch (e) {
+    document.getElementById('perm-err').style.display = 'block';
+    console.error(e);
+  }
+}
+
+// ── TIMER ───────────────────────────────────────────────
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (!examRunning) return;
+    remainingSec--;
+    elapsedSec++;
+
+    updateTimerDisplay();
+    updateElapsed();
+    checkTimeAnnouncements();
+
+    // Timer color
+    const tv = document.getElementById('timer-display');
+    const pct = remainingSec / EXAM_DURATION_SEC;
+    if (pct <= 0.033) { tv.className = 'timer-value critical'; }
+    else if (pct <= 0.1) { tv.className = 'timer-value warning'; }
+    else { tv.className = 'timer-value'; }
+
+    if (remainingSec <= 0) endExam();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const h = Math.floor(remainingSec / 3600);
+  const m = Math.floor((remainingSec % 3600) / 60);
+  const s = remainingSec % 60;
+  document.getElementById('timer-display').textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function updateElapsed() {
+  const m = Math.floor(elapsedSec / 60);
+  const s = elapsedSec % 60;
+  document.getElementById('stat-elapsed').textContent =
+    `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function checkTimeAnnouncements() {
+  const pct = remainingSec / EXAM_DURATION_SEC;
+  for (const a of TIME_ANNOUNCES) {
+    if (!announcedMilestones.has(a.threshold) && pct <= a.threshold) {
+      announcedMilestones.add(a.threshold);
+      showTimeAnnounce(a.msg);
+      speakMsg(a.msg);
+      addLog(a.msg, 'info');
+    }
+  }
+}
+
+function showTimeAnnounce(msg) {
+  const el = document.getElementById('time-announce');
+  document.getElementById('ta-msg').textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+// ── MEDIAPIPE FACE MESH ──────────────────────────────────
+function startMediaPipe(videoEl) {
+  if (typeof FaceMesh === 'undefined') {
+    // Fallback: use simple heuristic-based detection if MediaPipe fails
+    startFallbackDetection(videoEl);
+    return;
+  }
+
+  const faceMesh = new FaceMesh({
+    locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/${f}`
+  });
+
+  faceMesh.setOptions({
+    maxNumFaces: 3,
+    refineLandmarks: true,
+    minDetectionConfidence: 0.55,
+    minTrackingConfidence: 0.55
+  });
+
+  faceMesh.onResults(onFaceResults);
+
+  const camera = new Camera(videoEl, {
+    onFrame: async () => {
+      if (examRunning) await faceMesh.send({ image: videoEl });
+    },
+    width: 640, height: 480
+  });
+
+  camera.start().catch(() => startFallbackDetection(videoEl));
+}
+
+// Gaze estimation from landmarks
+function estimateGaze(landmarks, canvasW, canvasH) {
+  // Use nose tip, left/right eye outer corners for head pose
+  const nose = landmarks[1];
+  const leftEye = landmarks[33];
+  const rightEye = landmarks[263];
+  const chin = landmarks[152];
+  const forehead = landmarks[10];
+
+  // Horizontal: if nose X is far left/right relative to face center
+  const eyeCenterX = (leftEye.x + rightEye.x) / 2;
+  const noseX = nose.x;
+  const faceWidth = Math.abs(rightEye.x - leftEye.x);
+
+  // Vertical: if nose Y is far from eye center
+  const eyeCenterY = (leftEye.y + rightEye.y) / 2;
+  const noseY = nose.y;
+  const faceHeight = Math.abs(chin.y - forehead.y);
+
+  const horizDiff = (noseX - eyeCenterX) / (faceWidth + 0.0001);
+  const vertDiff = (noseY - eyeCenterY) / (faceHeight + 0.0001);
+
+  const sensitivityScale = (6 - SENSITIVITY) * 0.05 + 0.1;
+
+  if (horizDiff > sensitivityScale) return 'LEFT';
+  if (horizDiff < -sensitivityScale) return 'RIGHT';
+  if (vertDiff < -0.1) return 'UP';
+  if (vertDiff > 0.2) return 'DOWN';
+  return 'CENTER';
+}
+
+let detectionBuffer = [];
+const BUFFER_LEN = 6;
+
+function onFaceResults(results) {
+  const canvas = document.getElementById('overlay-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  totalFrames++;
+  faceCount = results.multiFaceLandmarks ? results.multiFaceLandmarks.length : 0;
+
+  if (faceCount === 0) {
+    faceDetected = false;
+    gazeDirection = 'AWAY';
+    detectionBuffer.push('noface');
+  } else {
+    faceDetected = true;
+    const landmarks = results.multiFaceLandmarks[0];
+    gazeDirection = estimateGaze(landmarks, canvas.width, canvas.height);
+
+    // Draw minimal face outline
+    drawFaceIndicator(ctx, landmarks, canvas.width, canvas.height, gazeDirection);
+
+    detectionBuffer.push(gazeDirection === 'CENTER' ? 'ok' : 'away');
+
+    if (faceCount > 1) detectionBuffer.push('multi');
+  }
+
+  if (detectionBuffer.length > BUFFER_LEN) detectionBuffer.shift();
+
+  // Smooth detection
+  processDetectionBuffer();
+  updateUI();
+}
+
+function drawFaceIndicator(ctx, landmarks, w, h, gaze) {
+  // Draw a simple face bounding ellipse
+  const xs = landmarks.map(l => l.x * w);
+  const ys = landmarks.map(l => l.y * h);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const rx = (maxX - minX) / 2 + 10;
+  const ry = (maxY - minY) / 2 + 10;
+
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, 2 * Math.PI);
+  ctx.strokeStyle = gaze === 'CENTER' ? 'rgba(46,204,113,0.6)' : 'rgba(255,74,74,0.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Gaze dot
+  const dotColor = gaze === 'CENTER' ? '#2ecc71' : '#ff4a4a';
+  const nose = landmarks[1];
+  ctx.beginPath();
+  ctx.arc(nose.x * w, nose.y * h, 4, 0, 2 * Math.PI);
+  ctx.fillStyle = dotColor;
+  ctx.fill();
+}
+
+// Fallback detection (no MediaPipe) — uses canvas motion analysis
+function startFallbackDetection(videoEl) {
+  addLog('Using fallback detection mode (MediaPipe not loaded)', 'info');
+  const canvas = document.createElement('canvas');
+  canvas.width = 160; canvas.height = 120;
+  const ctx = canvas.getContext('2d');
+  let prevData = null;
+
+  setInterval(() => {
+    if (!examRunning) return;
+    totalFrames++;
+    ctx.drawImage(videoEl, 0, 0, 160, 120);
+    const imgData = ctx.getImageData(0, 0, 160, 120).data;
+
+    // Simple brightness-based face presence
+    let brightness = 0;
+    for (let i = 0; i < imgData.length; i += 4) {
+      brightness += (imgData[i] + imgData[i+1] + imgData[i+2]) / 3;
+    }
+    brightness /= (160 * 120);
+
+    // Center region brightness vs edges (crude face detection)
+    let centerBright = 0, edgeBright = 0;
+    for (let y = 0; y < 120; y++) {
+      for (let x = 0; x < 160; x++) {
+        const i = (y * 160 + x) * 4;
+        const b = (imgData[i] + imgData[i+1] + imgData[i+2]) / 3;
+        const isCenter = x > 40 && x < 120 && y > 20 && y < 100;
+        if (isCenter) centerBright += b;
+        else edgeBright += b;
+      }
+    }
+
+    faceCount = brightness > 20 ? 1 : 0;
+    faceDetected = faceCount > 0;
+    gazeDirection = faceDetected ? 'CENTER' : 'AWAY';
+
+    detectionBuffer.push(faceDetected ? 'ok' : 'noface');
+    if (detectionBuffer.length > BUFFER_LEN) detectionBuffer.shift();
+    processDetectionBuffer();
+    updateUI();
+  }, 200);
+}
+
+// ── DETECTION LOGIC ──────────────────────────────────────
+let consecutiveLookAway = 0;
+let consecutiveNoFace = 0;
+
+function processDetectionBuffer() {
+  if (detectionBuffer.length < 3) return;
+
+  const noFaceCount_buf = detectionBuffer.filter(d => d === 'noface').length;
+  const awayCount_buf = detectionBuffer.filter(d => d === 'away').length;
+  const multiCount_buf = detectionBuffer.filter(d => d === 'multi').length;
+
+  const noFacePct = noFaceCount_buf / detectionBuffer.length;
+  const awayPct = awayCount_buf / detectionBuffer.length;
+
+  const lookAwayThreshold = 1.0 - (SENSITIVITY * 0.12); // 0.52 to 0.88
+
+  if (noFacePct > 0.6) {
+    consecutiveNoFace++;
+    consecutiveLookAway = 0;
+    if (consecutiveNoFace >= (7 - SENSITIVITY)) {
+      triggerWarning('noface');
+      consecutiveNoFace = 0;
+    }
+  } else if (awayPct > lookAwayThreshold - 0.3) {
+    consecutiveLookAway++;
+    consecutiveNoFace = 0;
+    if (consecutiveLookAway >= (8 - SENSITIVITY)) {
+      triggerWarning('lookaway');
+      consecutiveLookAway = 0;
+    }
+  } else {
+    consecutiveLookAway = Math.max(0, consecutiveLookAway - 1);
+    consecutiveNoFace = Math.max(0, consecutiveNoFace - 1);
+    focusFrames++;
+  }
+
+  if (multiCount_buf > 1) {
+    triggerWarning('multi');
+  }
+}
+
+function triggerWarning(type) {
+  const now = Date.now() / 1000;
+  const last = lastWarnTime[type] || 0;
+  const cooldown = WARN_COOLDOWN[type] * (1 + (5 - SENSITIVITY) * 0.3);
+
+  if (now - last < cooldown) return;
+  lastWarnTime[type] = now;
+
+  const msgs = WARNINGS[VOICE_MODE][type];
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+
+  showWarning(msg, type);
+  speakMsg(msg);
+  totalWarnings++;
+
+  // Update counters
+  if (type === 'lookaway') lookAwayCount++;
+  else if (type === 'noface') noFaceCount++;
+  else if (type === 'multi') multiCount++;
+
+  addLog(`[${type.toUpperCase()}] ${msg}`, 'violation');
+  updateStatsDisplay();
+}
+
+// ── UI UPDATES ───────────────────────────────────────────
+function updateUI() {
+  // Camera frame color
+  const frame = document.getElementById('cam-frame');
+  const corners = document.querySelectorAll('.corner');
+
+  if (!faceDetected) {
+    frame.className = 'camera-frame warn';
+    corners.forEach(c => { c.className = c.className.replace(/ (ok|warn)/g,'') + ' warn'; });
+  } else if (gazeDirection !== 'CENTER') {
+    frame.className = 'camera-frame warn';
+    corners.forEach(c => { c.className = c.className.replace(/ (ok|warn)/g,'') + ' warn'; });
+  } else {
+    frame.className = 'camera-frame ok';
+    corners.forEach(c => { c.className = c.className.replace(/ (ok|warn)/g,'') + ' ok'; });
+  }
+
+  // Badges
+  document.getElementById('badge-face').textContent =
+    faceCount === 0 ? 'FACE: NOT DETECTED' :
+    faceCount === 1 ? 'FACE: DETECTED ✓' : `FACE: ${faceCount} DETECTED ⚠`;
+
+  document.getElementById('badge-gaze').textContent = `GAZE: ${gazeDirection}`;
+  document.getElementById('badge-viol').textContent = `VIOLATIONS: ${totalWarnings}`;
+}
+
+function updateStatsDisplay() {
+  document.getElementById('stat-lookaway').textContent = lookAwayCount;
+  document.getElementById('stat-noface').textContent = noFaceCount;
+  document.getElementById('stat-multi').textContent = multiCount;
+  document.getElementById('stat-warn').textContent = totalWarnings;
+
+  const focusPct = totalFrames > 0 ? Math.round((focusFrames / totalFrames) * 100) : 100;
+  const focusEl = document.getElementById('stat-focus');
+  focusEl.textContent = focusPct + '%';
+  focusEl.className = 'value ' + (focusPct >= 80 ? 'ok' : focusPct >= 60 ? 'warn' : 'bad');
+}
+
+// ── WARNING DISPLAY ──────────────────────────────────────
+let warnTimeout = null;
+
+function showWarning(msg, type) {
+  const toast = document.getElementById('warning-toast');
+  document.getElementById('warn-msg').textContent = msg;
+
+  const icons = { lookaway: '👁️', noface: '📷', multi: '👥', movement: '🚶' };
+  document.getElementById('warn-icon').textContent = icons[type] || '⚠️';
+  document.getElementById('warn-sub').textContent =
+    type === 'lookaway' ? 'GAZE VIOLATION' :
+    type === 'noface' ? 'FACE NOT DETECTED' :
+    type === 'multi' ? 'MULTIPLE PERSONS' : 'INVIGILATOR WARNING';
+
+  toast.classList.add('show');
+  if (warnTimeout) clearTimeout(warnTimeout);
+  warnTimeout = setTimeout(() => toast.classList.remove('show'), 4500);
+}
+
+// ── SPEECH ───────────────────────────────────────────────
+function speakMsg(msg) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(msg);
+  utter.lang = 'hi-IN';
+  utter.rate = VOICE_MODE === 'strict' ? 1.1 : 0.95;
+  utter.pitch = VOICE_MODE === 'strict' ? 1.2 : 1.0;
+  utter.volume = 1.0;
+
+  // Try to find a Hindi voice, fallback to any
+  const voices = window.speechSynthesis.getVoices();
+  const hiVoice = voices.find(v => v.lang.startsWith('hi')) ||
+                  voices.find(v => v.lang.startsWith('en-IN')) ||
+                  voices[0];
+  if (hiVoice) utter.voice = hiVoice;
+  window.speechSynthesis.speak(utter);
+}
+
+// Ensure voices are loaded
+window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined &&
+  (window.speechSynthesis.onvoiceschanged = () => {});
+
+// ── LOG ─────────────────────────────────────────────────
+function addLog(msg, type) {
+  const list = document.getElementById('log-list');
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${type}`;
+
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+  entry.innerHTML = `<div class="log-time">${timeStr}</div><div class="log-msg">${msg}</div>`;
+  list.insertBefore(entry, list.firstChild);
+
+  // Keep max 60 entries
+  while (list.children.length > 60) list.removeChild(list.lastChild);
+}
+
+// ── EXAM END ─────────────────────────────────────────────
+function endExam() {
+  examRunning = false;
+  clearInterval(timerInterval);
+  window.speechSynthesis && window.speechSynthesis.cancel();
+
+  const endMsg = `${CANDIDATE_NAME}, exam khatam ho gaya! Pen/pencil neeche rakh dijiye. Time's up!`;
+  speakMsg(endMsg);
+
+  const focusPct = totalFrames > 0 ? Math.round((focusFrames / totalFrames) * 100) : 100;
+
+  document.getElementById('eo-warnings').textContent = totalWarnings;
+  document.getElementById('eo-violations').textContent = lookAwayCount + noFaceCount + multiCount;
+  document.getElementById('eo-focus').textContent = focusPct + '%';
+  document.getElementById('eo-name').textContent =
+    `${CANDIDATE_NAME} — Exam khatam! Pen rakh do aur paper band karo.`;
+
+  const examOver = document.getElementById('exam-over');
+  examOver.style.display = 'flex';
+}
+
+// ── ANTI-SLEEP: Keep system awake ────────────────────────
+// Request wake lock to prevent browser/system sleep
+async function requestWakeLock() {
+  if ('wakeLock' in navigator) {
+    try {
+      await navigator.wakeLock.request('screen');
+    } catch (e) { /* silently ignore */ }
+  }
+}
+
+// Backup: periodic no-op to keep JS engine alive
+setInterval(() => { if (examRunning) { void Date.now(); } }, 5000);
+
+// ── KEYBOARD SHORTCUTS ────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && examRunning) {
+    if (confirm('Exam band karna chahte ho? (End exam?)')) endExam();
+  }
+});
+
+// Prevent accidental page unload during exam
+window.addEventListener('beforeunload', e => {
+  if (examRunning) {
+    e.preventDefault();
+    e.returnValue = 'Exam chal raha hai — kya aap pakka page close karna chahte hain?';
+  }
+});
+
+// Load voices on init
+window.addEventListener('load', () => {
+  window.speechSynthesis && window.speechSynthesis.getVoices();
+  requestWakeLock();
+
+  // Periodic wake lock refresh
+  setInterval(() => { if (examRunning) requestWakeLock(); }, 30000);
+});
+
+// Update stats every 3 seconds
+setInterval(() => { if (examRunning) updateStatsDisplay(); }, 3000);
+</script>
+</body>
+</html>
